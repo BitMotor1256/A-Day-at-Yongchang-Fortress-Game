@@ -438,332 +438,376 @@ function ____exports.startLevel2Post(onDone) -- 36
 		1 -- 186
 	) -- 186
 	mTip("grain", 752, 92, "城里得真有粮") -- 187
-	for ____, k in ipairs(markKeys) do -- 190
-		for ____, sp in ipairs(marks[k]) do -- 190
-			sp.visible = false -- 190
-		end -- 190
-	end -- 190
-	local SAY_X = 120 -- 193
-	local SAY_Y = 530 -- 193
-	local SAY_W = 744 -- 193
-	local SAY_H = 172 -- 193
-	block( -- 194
-		root, -- 194
-		SAY_X + 7, -- 194
-		SAY_Y + 7, -- 194
-		SAY_W, -- 194
-		SAY_H, -- 194
-		C_INK, -- 194
-		0.94 -- 194
-	) -- 194
-	block( -- 195
-		root, -- 195
-		SAY_X, -- 195
-		SAY_Y, -- 195
-		SAY_W, -- 195
-		SAY_H, -- 195
-		C_CARD, -- 195
-		1 -- 195
-	) -- 195
-	block( -- 197
-		root, -- 197
-		SAY_X, -- 197
-		SAY_Y, -- 197
-		SAY_W, -- 197
-		2.5, -- 197
-		C_INK, -- 197
-		1 -- 197
-	) -- 197
-	block( -- 198
-		root, -- 198
-		SAY_X, -- 198
-		SAY_Y + SAY_H - 2.5, -- 198
-		SAY_W, -- 198
-		2.5, -- 198
-		C_INK, -- 198
-		1 -- 198
-	) -- 198
-	block( -- 199
-		root, -- 199
-		SAY_X, -- 199
-		SAY_Y, -- 199
-		2.5, -- 199
-		SAY_H, -- 199
-		C_INK, -- 199
-		1 -- 199
-	) -- 199
-	block( -- 200
-		root, -- 200
-		SAY_X + SAY_W - 2.5, -- 200
-		SAY_Y, -- 200
-		2.5, -- 200
-		SAY_H, -- 200
-		C_INK, -- 200
-		1 -- 200
-	) -- 200
+	local textA = 1 -- 191
+	local fadeOut = 0 -- 192
+	local nextIdx = -1 -- 193
+	local curMark = "" -- 194
+	local markA = {} -- 195
+	for ____, k in ipairs(markKeys) do -- 196
+		markA[k] = 0 -- 197
+		for ____, sp in ipairs(marks[k]) do -- 198
+			sp.visible = false -- 198
+			sp.opacity = 0 -- 198
+		end -- 198
+	end -- 198
+	local SAY_X = 120 -- 202
+	local SAY_Y = 530 -- 202
+	local SAY_W = 744 -- 202
+	local SAY_H = 172 -- 202
 	block( -- 203
 		root, -- 203
-		136, -- 203
-		509, -- 203
-		96, -- 203
-		34, -- 203
-		C_VERM, -- 203
-		1 -- 203
+		SAY_X + 7, -- 203
+		SAY_Y + 7, -- 203
+		SAY_W, -- 203
+		SAY_H, -- 203
+		C_INK, -- 203
+		0.94 -- 203
 	) -- 203
-	local pill = label( -- 204
+	block( -- 204
 		root, -- 204
-		FONT_B, -- 204
-		17, -- 204
+		SAY_X, -- 204
+		SAY_Y, -- 204
+		SAY_W, -- 204
+		SAY_H, -- 204
 		C_CARD, -- 204
-		184, -- 204
-		535, -- 204
-		0.5, -- 204
-		4.2 -- 204
+		1 -- 204
 	) -- 204
-	pill.text = "王 梓" -- 205
-	local TX_N = 32 -- 210
-	local TX_SIZE = 32 -- 211
-	local txChars = {} -- 212
-	do -- 212
-		local i = 0 -- 213
-		while i < TX_N do -- 213
-			local lb = label( -- 214
-				root, -- 214
-				FONT_R, -- 214
-				TX_SIZE, -- 214
-				C_INK, -- 214
-				156, -- 214
-				610, -- 214
-				0, -- 214
-				0.4 -- 214
-			) -- 214
-			lb.visible = false -- 215
-			txChars[#txChars + 1] = lb -- 216
-			i = i + 1 -- 213
-		end -- 213
-	end -- 213
-	local seqLb = label( -- 218
-		root, -- 218
-		FONT_R, -- 218
-		15, -- 218
-		Color(76, 99, 87, 190), -- 218
-		842, -- 218
-		548, -- 218
-		1, -- 218
-		0 -- 218
-	) -- 218
-	local tipLb = label( -- 219
-		root, -- 219
-		FONT_R, -- 219
-		16, -- 219
-		Color(36, 73, 70, 175), -- 219
-		842, -- 219
-		690, -- 219
-		1, -- 219
-		0 -- 219
-	) -- 219
-	tipLb.text = "点击继续　P 跳过" -- 220
-	local cap = label( -- 223
-		root, -- 223
-		FONT_R, -- 223
-		16, -- 223
-		Color(76, 99, 87, 210), -- 223
-		756, -- 223
-		462, -- 223
-		1, -- 223
-		0.6 -- 223
-	) -- 223
-	cap.text = "永昌堡 · 碾房（示意）" -- 224
-	block( -- 227
+	block( -- 206
+		root, -- 206
+		SAY_X, -- 206
+		SAY_Y, -- 206
+		SAY_W, -- 206
+		2.5, -- 206
+		C_INK, -- 206
+		1 -- 206
+	) -- 206
+	block( -- 207
+		root, -- 207
+		SAY_X, -- 207
+		SAY_Y + SAY_H - 2.5, -- 207
+		SAY_W, -- 207
+		2.5, -- 207
+		C_INK, -- 207
+		1 -- 207
+	) -- 207
+	block( -- 208
+		root, -- 208
+		SAY_X, -- 208
+		SAY_Y, -- 208
+		2.5, -- 208
+		SAY_H, -- 208
+		C_INK, -- 208
+		1 -- 208
+	) -- 208
+	block( -- 209
+		root, -- 209
+		SAY_X + SAY_W - 2.5, -- 209
+		SAY_Y, -- 209
+		2.5, -- 209
+		SAY_H, -- 209
+		C_INK, -- 209
+		1 -- 209
+	) -- 209
+	block( -- 212
+		root, -- 212
+		136, -- 212
+		509, -- 212
+		96, -- 212
+		34, -- 212
+		C_VERM, -- 212
+		1 -- 212
+	) -- 212
+	local pill = label( -- 213
+		root, -- 213
+		FONT_B, -- 213
+		17, -- 213
+		C_CARD, -- 213
+		184, -- 213
+		535, -- 213
+		0.5, -- 213
+		4.2 -- 213
+	) -- 213
+	pill.text = "王 梓" -- 214
+	local TX_N = 32 -- 219
+	local TX_SIZE = 32 -- 220
+	local txChars = {} -- 221
+	do -- 221
+		local i = 0 -- 222
+		while i < TX_N do -- 222
+			local lb = label( -- 223
+				root, -- 223
+				FONT_R, -- 223
+				TX_SIZE, -- 223
+				C_INK, -- 223
+				156, -- 223
+				610, -- 223
+				0, -- 223
+				0.4 -- 223
+			) -- 223
+			lb.visible = false -- 224
+			txChars[#txChars + 1] = lb -- 225
+			i = i + 1 -- 222
+		end -- 222
+	end -- 222
+	local seqLb = label( -- 227
 		root, -- 227
-		0, -- 227
-		700, -- 227
-		W, -- 227
-		1.5, -- 227
-		C_INK, -- 227
-		0.5 -- 227
+		FONT_R, -- 227
+		15, -- 227
+		Color(76, 99, 87, 190), -- 227
+		842, -- 227
+		548, -- 227
+		1, -- 227
+		0 -- 227
 	) -- 227
-	local foot = label( -- 228
+	local tipLb = label( -- 228
 		root, -- 228
 		FONT_R, -- 228
-		13, -- 228
-		Color(36, 73, 70, 120), -- 228
-		120, -- 228
-		742, -- 228
-		0, -- 228
-		1.2 -- 228
+		16, -- 228
+		Color(36, 73, 70, 175), -- 228
+		842, -- 228
+		690, -- 228
+		1, -- 228
+		0 -- 228
 	) -- 228
-	foot.text = "永昌堡 · 嘉靖四十年 · 五月 · 夜尽" -- 229
-	local WZ_X = 1030 -- 232
-	local WZ_Y = 404 -- 232
-	local WZ_W = 250 -- 232
-	local WZ_H = 344 -- 232
-	local faces = {} -- 233
-	for ____, n in ipairs({ -- 234
-		"smile", -- 234
-		"laugh", -- 234
-		"dot", -- 234
-		"wave", -- 234
-		"curvy" -- 234
-	}) do -- 234
-		local sp = img( -- 235
-			root, -- 235
-			((S .. "face_") .. n) .. ".png", -- 235
-			WZ_X, -- 235
-			WZ_Y, -- 235
-			WZ_W, -- 235
-			WZ_H -- 235
-		) -- 235
-		sp.visible = false -- 236
-		faces[n] = sp -- 237
-	end -- 237
-	local idx = -1 -- 241
-	local typed = 0 -- 242
-	local textLen = 0 -- 243
-	local typing = false -- 244
-	local done = false -- 245
-	local function showLine(i) -- 247
-		idx = i -- 248
-		typed = 0 -- 249
-		typing = true -- 250
-		local L = LINES[i + 1] -- 251
-		local chars = toChars(L.t) -- 253
-		local cx = 156 -- 254
-		do -- 254
-			local n = 0 -- 255
-			while n < TX_N do -- 255
-				local lb = txChars[n + 1] -- 256
-				if n < #chars then -- 256
-					lb.text = chars[n + 1] -- 258
-					lb.position = Vec2(cx, H - 610 + TX_SIZE) -- 259
-					cx = cx + (TX_SIZE * 0.78 + 1) -- 260
-					lb.visible = false -- 261
-				else -- 261
-					lb.visible = false -- 263
-				end -- 263
-				n = n + 1 -- 255
-			end -- 255
-		end -- 255
-		textLen = math.min(TX_N, #chars) -- 266
-		seqLb.text = (((i + 1 < 10 and "0" or "") .. tostring(i + 1 < 10 and i + 1 or i + 1)) .. " / ") .. tostring(#LINES) -- 267
-		for ____, k in ipairs(markKeys) do -- 269
-			local on = k == L.mark -- 270
-			for ____, sp in ipairs(marks[k]) do -- 271
-				sp.visible = on -- 271
-			end -- 271
-		end -- 271
-		for k in pairs(faces) do -- 274
-			faces[k].visible = k == L.face -- 274
-		end -- 274
-		tipLb.text = i == #LINES - 1 and "点击收尾　P 跳过" or "点击继续　P 跳过" -- 275
-	end -- 247
-	local function finishTyping() -- 278
-		typing = false -- 279
-		typed = textLen -- 280
-		do -- 280
-			local n = 0 -- 281
-			while n < textLen do -- 281
-				txChars[n + 1].visible = true -- 281
-				n = n + 1 -- 281
-			end -- 281
-		end -- 281
-	end -- 278
-	local function endAll() -- 284
-		if state >= 2 then -- 284
-			return -- 285
-		end -- 285
-		state = 2 -- 286
-		frame:destroy() -- 287
-		onDone() -- 288
-	end -- 284
-	local function tap() -- 291
-		if state ~= 0 then -- 291
-			return -- 292
-		end -- 292
-		if idx < 0 then -- 292
-			showLine(0) -- 294
-			return -- 294
-		end -- 294
-		if typing then -- 294
-			finishTyping() -- 295
-			return -- 295
-		end -- 295
-		if idx + 1 < #LINES then -- 295
-			showLine(idx + 1) -- 296
-			return -- 296
-		end -- 296
-		if not done then -- 296
-			done = true -- 298
-			endAll() -- 298
-		end -- 298
-	end -- 291
-	state = 0 -- 301
-	local time = 0 -- 302
-	local born = 0 -- 303
-	frame.input:onTapped(function() -- 306
-		tap() -- 306
-		return true -- 306
-	end) -- 306
-	showLine(0) -- 309
-	state = 0 -- 310
-	root:onKeyDown(function(key) -- 316
-		if key == "P" then -- 316
-			if born < 0.35 then -- 316
-				return true -- 321
-			end -- 321
-			endAll() -- 322
-			return true -- 323
-		end -- 323
-		if key == "Space" or key == "Return" then -- 323
-			tap() -- 325
-			return true -- 325
-		end -- 325
-		return false -- 326
-	end) -- 316
-	local acc = 0 -- 330
-	local function update(dt) -- 331
-		time = time + dt -- 332
-		born = born + dt -- 333
-		local bob = math.sin(time * 1.5) * 2.4 -- 335
-		local sway = typing and math.sin(time * 11) * 1.1 or 0 -- 337
-		for k in pairs(faces) do -- 338
-			do -- 338
-				local sp = faces[k] -- 339
-				if not sp.visible then -- 339
-					goto __continue55 -- 340
-				end -- 340
-				sp.position = Vec2(WZ_X + sway, H - WZ_Y + bob) -- 341
-			end -- 341
-			::__continue55:: -- 341
-		end -- 341
-		if not typing or idx < 0 then -- 341
-			return -- 343
-		end -- 343
-		typed = typed + dt * 31 -- 344
-		if typed >= textLen then -- 344
-			finishTyping() -- 345
-			return -- 345
-		end -- 345
-		local n = math.floor(typed) -- 346
-		do -- 346
-			local k = 0 -- 348
-			while k < n do -- 348
-				txChars[k + 1].visible = true -- 348
-				k = k + 1 -- 348
-			end -- 348
-		end -- 348
-		acc = acc + dt -- 349
-	end -- 331
-	root:schedule(function(dt) -- 351
-		update(dt) -- 351
-		return false -- 351
-	end) -- 351
-	return { -- 353
-		root = root, -- 354
-		close = function() -- 355
-			frame:destroy() -- 355
-		end, -- 355
-		isDone = function() return state == 2 end -- 356
-	} -- 356
+	tipLb.text = "点击继续　P 跳过" -- 229
+	local cap = label( -- 232
+		root, -- 232
+		FONT_R, -- 232
+		16, -- 232
+		Color(76, 99, 87, 210), -- 232
+		756, -- 232
+		462, -- 232
+		1, -- 232
+		0.6 -- 232
+	) -- 232
+	cap.text = "永昌堡 · 碾房（示意）" -- 233
+	block( -- 236
+		root, -- 236
+		0, -- 236
+		700, -- 236
+		W, -- 236
+		1.5, -- 236
+		C_INK, -- 236
+		0.5 -- 236
+	) -- 236
+	local foot = label( -- 237
+		root, -- 237
+		FONT_R, -- 237
+		13, -- 237
+		Color(36, 73, 70, 120), -- 237
+		120, -- 237
+		742, -- 237
+		0, -- 237
+		1.2 -- 237
+	) -- 237
+	foot.text = "永昌堡 · 嘉靖四十年 · 五月 · 夜尽" -- 238
+	local WZ_X = 1030 -- 241
+	local WZ_Y = 404 -- 241
+	local WZ_W = 250 -- 241
+	local WZ_H = 344 -- 241
+	local faces = {} -- 242
+	for ____, n in ipairs({ -- 243
+		"smile", -- 243
+		"laugh", -- 243
+		"dot", -- 243
+		"wave", -- 243
+		"curvy" -- 243
+	}) do -- 243
+		local sp = img( -- 244
+			root, -- 244
+			((S .. "face_") .. n) .. ".png", -- 244
+			WZ_X, -- 244
+			WZ_Y, -- 244
+			WZ_W, -- 244
+			WZ_H -- 244
+		) -- 244
+		sp.visible = false -- 245
+		faces[n] = sp -- 246
+	end -- 246
+	local idx = -1 -- 250
+	local typed = 0 -- 251
+	local textLen = 0 -- 252
+	local typing = false -- 253
+	local done = false -- 254
+	local function showLine(i) -- 256
+		idx = i -- 257
+		typed = 0 -- 258
+		typing = true -- 259
+		local L = LINES[i + 1] -- 260
+		local chars = toChars(L.t) -- 262
+		local cx = 156 -- 263
+		do -- 263
+			local n = 0 -- 264
+			while n < TX_N do -- 264
+				local lb = txChars[n + 1] -- 265
+				if n < #chars then -- 265
+					lb.text = chars[n + 1] -- 267
+					lb.position = Vec2(cx, H - 610 + TX_SIZE) -- 268
+					cx = cx + (TX_SIZE * 0.78 + 1) -- 269
+					lb.visible = false -- 270
+				else -- 270
+					lb.visible = false -- 272
+				end -- 272
+				n = n + 1 -- 264
+			end -- 264
+		end -- 264
+		textLen = math.min(TX_N, #chars) -- 275
+		seqLb.text = (((i + 1 < 10 and "0" or "") .. tostring(i + 1 < 10 and i + 1 or i + 1)) .. " / ") .. tostring(#LINES) -- 276
+		curMark = L.mark -- 277
+		for k in pairs(faces) do -- 279
+			faces[k].visible = k == L.face -- 279
+		end -- 279
+		tipLb.text = i == #LINES - 1 and "点击收尾　P 跳过" or "点击继续　P 跳过" -- 280
+	end -- 256
+	local function finishTyping() -- 283
+		typing = false -- 284
+		typed = textLen -- 285
+		do -- 285
+			local n = 0 -- 286
+			while n < textLen do -- 286
+				txChars[n + 1].visible = true -- 286
+				n = n + 1 -- 286
+			end -- 286
+		end -- 286
+	end -- 283
+	local function endAll() -- 289
+		if state >= 2 then -- 289
+			return -- 290
+		end -- 290
+		state = 2 -- 291
+		frame:destroy() -- 292
+		onDone() -- 293
+	end -- 289
+	local function tap() -- 296
+		if state ~= 0 then -- 296
+			return -- 297
+		end -- 297
+		if idx < 0 then -- 297
+			showLine(0) -- 299
+			return -- 299
+		end -- 299
+		if typing then -- 299
+			finishTyping() -- 300
+			return -- 300
+		end -- 300
+		if idx + 1 < #LINES then -- 300
+			nextIdx = idx + 1 -- 301
+			fadeOut = 0.14 -- 301
+			return -- 301
+		end -- 301
+		if not done then -- 301
+			done = true -- 303
+			endAll() -- 303
+		end -- 303
+	end -- 296
+	state = 0 -- 306
+	local time = 0 -- 307
+	local born = 0 -- 308
+	frame.input:onTapped(function() -- 311
+		tap() -- 311
+		return true -- 311
+	end) -- 311
+	showLine(0) -- 314
+	state = 0 -- 315
+	root:onKeyDown(function(key) -- 321
+		if key == "P" then -- 321
+			if born < 0.35 then -- 321
+				return true -- 326
+			end -- 326
+			endAll() -- 327
+			return true -- 328
+		end -- 328
+		if key == "Space" or key == "Return" then -- 328
+			tap() -- 330
+			return true -- 330
+		end -- 330
+		return false -- 331
+	end) -- 321
+	local acc = 0 -- 335
+	local function update(dt) -- 336
+		time = time + dt -- 337
+		born = born + dt -- 338
+		local bob = math.sin(time * 1.5) * 2.4 -- 340
+		local sway = typing and math.sin(time * 11) * 1.1 or 0 -- 342
+		for k in pairs(faces) do -- 343
+			do -- 343
+				local sp = faces[k] -- 344
+				if not sp.visible then -- 344
+					goto __continue51 -- 345
+				end -- 345
+				sp.position = Vec2(WZ_X + sway, H - WZ_Y + bob) -- 346
+			end -- 346
+			::__continue51:: -- 346
+		end -- 346
+		for ____, k in ipairs(markKeys) do -- 348
+			local target = k == curMark and 1 or 0 -- 349
+			local step = dt / 0.38 -- 350
+			if markA[k] < target then -- 350
+				markA[k] = math.min(target, markA[k] + step) -- 351
+			elseif markA[k] > target then -- 351
+				markA[k] = math.max(target, markA[k] - step) -- 352
+			end -- 352
+			local a = markA[k] -- 353
+			for ____, sp in ipairs(marks[k]) do -- 354
+				sp.opacity = a -- 354
+				sp.visible = a > 0.01 -- 354
+			end -- 354
+		end -- 354
+		if fadeOut > 0 then -- 354
+			fadeOut = fadeOut - dt -- 357
+			textA = math.max(0, fadeOut / 0.14) -- 358
+			do -- 358
+				local n = 0 -- 359
+				while n < textLen do -- 359
+					txChars[n + 1].opacity = textA -- 359
+					n = n + 1 -- 359
+				end -- 359
+			end -- 359
+			if fadeOut <= 0 and nextIdx >= 0 then -- 359
+				local n = nextIdx -- 361
+				nextIdx = -1 -- 362
+				showLine(n) -- 363
+			end -- 363
+			return -- 365
+		end -- 365
+		if textA < 1 then -- 365
+			textA = math.min(1, textA + dt / 0.2) -- 368
+			do -- 368
+				local n = 0 -- 369
+				while n < textLen do -- 369
+					txChars[n + 1].opacity = textA -- 369
+					n = n + 1 -- 369
+				end -- 369
+			end -- 369
+		end -- 369
+		if not typing or idx < 0 then -- 369
+			return -- 372
+		end -- 372
+		typed = typed + dt * 31 -- 373
+		if typed >= textLen then -- 373
+			finishTyping() -- 374
+			return -- 374
+		end -- 374
+		local n = math.floor(typed) -- 375
+		do -- 375
+			local k = 0 -- 377
+			while k < n do -- 377
+				txChars[k + 1].visible = true -- 377
+				k = k + 1 -- 377
+			end -- 377
+		end -- 377
+		acc = acc + dt -- 378
+	end -- 336
+	root:schedule(function(dt) -- 380
+		update(dt) -- 380
+		return false -- 380
+	end) -- 380
+	return { -- 382
+		root = root, -- 383
+		close = function() -- 384
+			frame:destroy() -- 384
+		end, -- 384
+		isDone = function() return state == 2 end -- 385
+	} -- 385
 end -- 36
 return ____exports -- 36

@@ -21,6 +21,12 @@ import {
 import { backToTitle } from 'Script/Nav';
 import { startLevel3Result } from 'Script/Level3ResultScene';
 import { startLevel3Post } from 'Script/Level3PostScene';
+import { startLevel4Pre } from 'Script/Level4PreScene';
+import { startLevel4Start } from 'Script/Level4Start';
+import { createLevel4PlayScene } from 'Script/Level4PlayScene';
+import { startLevel4Result } from 'Script/Level4ResultScene';
+import { startLevel4Post } from 'Script/Level4PostScene';
+
 import { createSceneFrame } from 'Script/SceneFrame';
 
 const W = 1280, H = 800;
@@ -1299,7 +1305,37 @@ export function startLevel3(auto = false): void {
 		startLevel3Result(stats, {
 			// 「好」→ 关后科普页 →（第四关还没做）回主界面
 			onNext: (): void => {
-				startLevel3Post((): void => { backToTitle(); });
+				startLevel3Post((): void => {
+					// 科普页看完 → 第四关关前（第四关玩法还没做，先回主界面）
+					// 第四关关前看完 → 进跑酷玩法（跑完先回主界面）
+					/* 第四关玩法重做中，关前页先接上，看完回标题 */
+					startLevel4Pre((): void => {
+						/* 关前页 → 开始界面 → 游戏界面 → 结算 */
+						let play: { destroy(): void } | undefined;
+						const openPlay = (): void => {
+							play = createLevel4PlayScene({
+								onQuit: (): void => { backToTitle(); },
+								onFinish: (r): void => {
+									if (play !== undefined) { play.destroy(); play = undefined; }
+									startLevel4Result(r, {
+										onRetry: (): void => { openPlay(); },
+										onNext: (): void => {
+											/* 通关 → 关后页（关前/关后成对） */
+											startLevel4Post({ onDone: (): void => { backToTitle(); } });
+										},
+									});
+								},
+							});
+						};
+						let startScene: { destroy(): void } | undefined;
+						startScene = startLevel4Start({
+							onStart: (): void => {
+								if (startScene !== undefined) { startScene.destroy(); startScene = undefined; }
+								openPlay();
+							},
+						});
+					});
+				});
 			},
 			onRetry: (): void => { startLevel3(false); },  // 「再打一次」/「重来」
 			onAuto: (): void => { startLevel3(true); },    // 「王梓来帮你」

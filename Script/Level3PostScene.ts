@@ -170,7 +170,18 @@ export function startLevel3Post(onDone: () => void, startAt?: number): PostLineS
 	mFrame('wall', 96, 70, 300, 44, 1);
 	mTip('wall', 96, 18, '站这儿往下看', '田是绿的，人还在忙');
 
-	for (const k of markKeys) { for (const sp of marks[k]) { sp.visible = false; } }
+	// 淡入淡出：HTML 里正文换句是 .14s 淡出 + .2s 淡入，标注是 .38s 过渡。
+	// 原来是直接切 visible，硬邦邦地跳，所以「后面几页看着没有动效」。
+	let textA = 1;               // 正文不透明度
+	let fadeOut = 0;             // >0 = 正在淡出，归零后换句
+	let nextIdx = -1;
+	let curMark = '';
+	const markA: Record<string, number> = {};
+
+	for (const k of markKeys) {
+		markA[k] = 0;
+		for (const sp of marks[k]) { sp.visible = false; sp.opacity = 0; }
+	}
 
 	/* ══════════ 对白条 ══════════ */
 	const SAY_X = 120, SAY_Y = 530, SAY_W = 744, SAY_H = 172;
@@ -245,12 +256,11 @@ export function startLevel3Post(onDone: () => void, startAt?: number): PostLineS
 				lb.visible = false;
 			}
 		}
+		textA = 0;             // 新的一句从透明淡进来
+		for (let n = 0; n < textLen; n++) { txChars[n].opacity = 0; }
 		const a = i + 1;
 		seqLb.text = (a < 10 ? '0' : '') + a + ' / ' + LINES.length.toString();
-		for (const k of markKeys) {
-			const on = (k === L.mark);
-			for (const sp of marks[k]) { sp.visible = on; }
-		}
+		curMark = L.mark;      // 标注的显隐交给淡入淡出（见 update）
 		for (const k in faces) { faces[k].visible = (k === L.face); }
 		tipLb.text = (i === LINES.length - 1) ? '点击收尾　P 跳过' : '点击继续　P 跳过';
 	};
@@ -272,7 +282,7 @@ export function startLevel3Post(onDone: () => void, startAt?: number): PostLineS
 		if (state !== 0) { return; }
 		if (idx < 0) { showLine(0); return; }
 		if (typing) { finishTyping(); return; }
-		if (idx + 1 < LINES.length) { showLine(idx + 1); return; }
+		if (idx + 1 < LINES.length) { nextIdx = idx + 1; fadeOut = 0.14; return; }
 		if (!done) { done = true; endAll(); }
 	};
 
@@ -302,6 +312,37 @@ export function startLevel3Post(onDone: () => void, startAt?: number): PostLineS
 			if (!sp.visible) { continue; }
 			sp.position = Vec2(WZ_X + sway, H - WZ_Y + bob);
 		}
+		// 标注淡入淡出（HTML 的 .fx transition: opacity .38s）
+		for (const k of markKeys) {
+			const target = (k === curMark) ? 1 : 0;
+			const step = dt / 0.38;
+			if (markA[k] < target) { markA[k] = Math.min(target, markA[k] + step); }
+			else if (markA[k] > target) { markA[k] = Math.max(target, markA[k] - step); }
+			const a = markA[k];
+			for (const sp of marks[k]) {
+				sp.opacity = a;
+				sp.visible = a > 0.01;
+			}
+		}
+
+		// 正文淡出 → 换句
+		if (fadeOut > 0) {
+			fadeOut -= dt;
+			textA = Math.max(0, fadeOut / 0.14);
+			for (let n = 0; n < textLen; n++) { txChars[n].opacity = textA; }
+			if (fadeOut <= 0 && nextIdx >= 0) {
+				const n = nextIdx;
+				nextIdx = -1;
+				showLine(n);
+			}
+			return;
+		}
+		// 正文淡入
+		if (textA < 1) {
+			textA = Math.min(1, textA + dt / 0.20);
+			for (let n = 0; n < textLen; n++) { txChars[n].opacity = textA; }
+		}
+
 		if (!typing || idx < 0) { return; }
 		typed += dt * 31;                  // 每字约 31ms，对齐 HTML 的 CPS=32
 		if (typed >= textLen) { finishTyping(); return; }
