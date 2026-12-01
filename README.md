@@ -1,74 +1,88 @@
-# 永昌守城记（Dora SSR 项目）
+# 永昌堡一日游
 
-> 作品名以《永昌守城记》为准。工程**实际目录名**是 `瓮城之内`（历史遗留，引擎的 assetPath/writablePath 指向它），两者不同名，改代码时不要按目录名找作品名。
+**A Day at Yongchang Fortress**
 
-基于 Dora SSR 引擎的游戏项目。入口为项目根的 `init.ts`（构建后生成 `init.lua`，引擎实际运行的是 Lua）。
+> 五个小游戏，读懂一座四百年的抗倭城堡。
 
-## 仓库信息
+温州龙湾的永昌堡，嘉靖三十八年（1559）建成，是明代少见的**民间自筹建**的抗倭城堡——不是官府修的，是王氏一族卖田凑钱、自己出工垒起来的。城墙、瓮城、敌台至今仍在。
 
-- 远程地址：`https://github.com/BitMotor1256/2026gamejamOsgame.git`
-- 远程名：`origin`
-- 主分支：`main`
-- 认证方式：GitHub **HTTPS 访问令牌（token）**。引擎内置 Git 只支持 HTTPS 的 basic / token 认证，**不支持 SSH**。
+这个游戏没有把史料做成 PPT，而是把「守城」拆成五件可以上手的事。你会跟着一位叫**王梓**的讲解员，从城墙走到田里，从敌台走到瓮城，一边玩一边把这座城弄明白。
 
-## 版本控制方式
+---
 
-本项目使用 Dora SSR 引擎内置的 Git 客户端，而不是系统 `git` 命令行。可用入口有三个：
+## 怎么玩
 
-1. **Web IDE 的 Git 面板**：填远程地址与 token 后即可执行提交与推送，token 只保存在 IDE 侧，不写入仓库。
-2. **Agent / 脚本中的 `Git.run()`**：`Git.run(repoPath, command, callback, optionsJSON)`，命令不走 shell，也不支持 `git -C`；需要认证的命令用 `optionsJSON` 传入 `{"auth":{"type":"token","token":"<你的令牌>","username":"token"}}`。
-3. **`Dora cli agent command --input request.json`**：从 JSON 读取 Lua 或 Git 请求，结果以 JSON 输出到标准输出。
+每一关的结构都是：**关前对话 → 玩法 → 结算 → 关后对话**。
 
-`repoPath` 必须位于引擎可写目录或资源目录内，并用 `Git.isRepoPathAllowed(repoPath)` 校验通过。
+对话里王梓会讲这一段的历史（可以跳过），玩法结束后她会接着讲你刚才做的事在真实历史里对应什么。
 
-## 日常提交流程
+| 关 | 玩法类型 | 你做的事 | 背后的史实 |
+|---|---|---|---|
+| 一 · **砌墙** | 拼图 / 反应 | 城墙在滚，把手里那块砖嵌进缺口 | 一圈两千六百八十八米，块石垒砌，高八米 |
+| 二 · **砻糠计** | 音游 | 跟着鼓点敲三台砻，别敲错 | 嘉靖四十年被围半年，王叔杲用糠冒充存粮，骗倭寇退兵 |
+| 三 · **引流** | 路径规划 | 引水过渠，八块田每块浇三趟 | 城里留了一百多亩水田，被围时全靠它自给 |
+| 四 · **敌台** | 跑酷 | 点亮烽火台，一路跑到城头 | 十二座空心敌台，「接递通报」，白天烧烟夜里举火 |
+| 五 · **瓮城** | 塔防 | 三面墙一面门，墙头射箭守住城 | 东门环海门内藏瓮城，诱敌入内，三面齐射 |
 
-```text
-git status
-git add -A
-git commit -m "feat: <改动说明>" --author-name <名字> --author-email <邮箱>
-git push
-```
+玩法之外还配有科普页：城墙尺寸、垛口、水门与闸、烽数等级、瓮城的构造等。
 
-要点：
+---
 
-- **必须显式传 `--author-name` / `--author-email`**：引擎内置 Git 没有全局作者配置，省略会提交失败。
-- 首次推送带 `-u` 建立上游关联：`push -u origin main`；之后直接 `push` 即可。
-- 推送需要 token 时，在 Web IDE Git 面板或凭据提示中输入，**不要**把令牌写进任何被跟踪文件、提交信息或脚本。
-- 不要使用 `-f` / `--force`：本仓库不需要重写历史。
+## 运行
 
-## 首次推送（尚未执行）
-
-```text
-git push -u origin main
-```
-
-远程仓库当前为空，首次推送会把本地 `main` 连同已有提交一起上传，并把 `main` 建立为远程分支。
-
-## 文件与忽略规则
-
-`.gitignore` 排除以下内容：
-
-| 规则 | 原因 |
-| --- | --- |
-| `.agent/` | Agent 的计划、记忆与会话记录 |
-| `API/` | `Dora cli ts install` 生成的引擎类型定义，可随时重建 |
-| `.DS_Store` / `Thumbs.db` | 系统垃圾文件 |
-
-编译产物 `init.lua` **入库**，不忽略。因此约定：修改 `init.ts` 后先构建再提交，保证仓库里的 `.lua` 与源码一致，不要提交过期产物。
-
-## 环境准备（新克隆后）
-
-`API/` 与 `tsconfig.json` 由 Dora CLI 生成，未纳入版本控制，新克隆的副本需要执行一次：
+需要 [Dora SSR](https://github.com/IppClub/Dora-SSR) 引擎。
 
 ```sh
+# 首次拉取后生成类型定义
 Dora cli ts install -p /path/to/project -l zh-Hans
-```
 
-该命令会写入 `tsconfig.json` 并把引擎类型定义刷新到 `API/`（`API/` 已被 `.gitignore` 排除，不会出现在提交里）。
-
-构建项目：
-
-```sh
+# 构建（TS → Lua）
 Dora cli build -p /path/to/project
 ```
+
+入口是项目根的 `init.ts`。引擎实际运行的是构建产物 `init.lua`，**改完 `init.ts` 要先 build 再运行**，否则跑的还是旧逻辑。
+
+平台：Windows 10/11。
+
+---
+
+## 关于美术与音频
+
+这部分是刻意的取舍，也是本作在工程上的主要工作量。
+
+- **场景与界面：自行绘制**。先用 HTML / CSS / SVG 按 1280×804 逻辑画布作图，再用无头浏览器 2 倍分辨率截图烘焙成位图。引擎没有裁剪、渐变、圆弧能力，逐块拼顶点会到几百个节点、边缘永远差半像素；烘成 2 倍图后尺寸填逻辑值即为超采样。
+- **人物立绘：AI 生成**，经人工调整与统一处理。
+- **音效：爱给网免费商用素材**。
+- **音乐：meowa.ai 生成**（四首关卡曲 + 一首菜单曲），二关曲为引擎内置生成器合成。
+
+完整清单与授权说明见 [`CREDITS.md`](./CREDITS.md)。
+
+---
+
+## 工程结构
+
+```
+init.ts              入口
+Script/
+  TitleScene.ts      标题页
+  Level1Scene.ts     第一关：关前/关后对话
+  BrickGame.ts       第一关玩法（砌墙）
+  Level2Play.ts      第二关玩法（砻糠计）
+  Level3Play.ts      第三关玩法（引流）
+  Level4PlayScene.ts 第四关玩法（敌台）
+  Level5Play.ts      第五关玩法（瓮城）
+  Story.ts           第一、二关台词
+  Dialogue.ts        对话系统
+  SceneFrame.ts      统一版式（卡片、页边、缩放）
+  Bgm.ts             背景音乐调度
+Image/StartUI/       界面与烘焙图
+Audio/               音效与音乐
+```
+
+---
+
+## 参赛
+
+本项目参加 **2026 开源游戏开发大赛**（温州龙湾 · 永昌堡主题）。
+
+作品已按要求开源。
