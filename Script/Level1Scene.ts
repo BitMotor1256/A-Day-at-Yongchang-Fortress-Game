@@ -1,5 +1,7 @@
 // 第一关 · 砌墙
 // 关前 10 句 → 砌墙 → 关后 8 句 → 结束（补充科普页暂不接入）
+import { bindSkipP } from 'Script/SkipKey';
+import { playBgm, stopBgm } from 'Script/Bgm';
 import { KeyName, Touch } from 'Dora';
 import { createBrickGame } from 'Script/BrickGame';
 import { createDialogue } from 'Script/Dialogue';
@@ -27,6 +29,7 @@ export function startLevel1(): void {
 
 	const startIntro = (): void => {
 		phase = 0;
+		playBgm('Audio/bgm_talk.wav');   // 关前对话：对话曲
 		dlg = createDialogue(inner, {
 			header: '一 · 砌墙　关前',
 			headerImg: 'Image/StartUI/h1.png',
@@ -53,6 +56,7 @@ export function startLevel1(): void {
 				game.destroy();
 				game = undefined;
 			}
+			stopBgm();
 			startOutro();
 		}, () => {
 			// 同样是「下一帧再做」：此刻还在游戏节点的点击回调里遍历子节点
@@ -76,6 +80,7 @@ export function startLevel1(): void {
 	// 关后：砌墙打完 → 讲城墙（洞口危害 / 周长 / 剖面 / 垛口）→ 谁修的 → 走
 	const startOutro = (): void => {
 		phase = 2;
+		playBgm('Audio/bgm_talk.wav');   // 关后对话：对话曲
 		dlg = createDialogue(inner, {
 			header: '一 · 砌墙　关后',
 			scene: SCENE_IMG,
@@ -129,11 +134,8 @@ export function startLevel1(): void {
 		}
 		advance();
 	});
+	bindSkipP(root, (): number => 999, (): void => { skipPhase(); });
 	root.onKeyDown((key: KeyName): void => {
-		if (key === KeyName.P) {
-			skipPhase();
-			return;
-		}
 		if (key === KeyName.Return || key === KeyName.Space) {
 			advance();
 		}

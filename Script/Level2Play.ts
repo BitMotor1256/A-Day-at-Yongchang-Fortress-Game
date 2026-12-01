@@ -21,6 +21,8 @@ import {
 	Sprite,
 	Vec2,
 } from 'Dora';
+import { playBgm, playLevelTrack, stopLevelTrack } from 'Script/Bgm';
+import { isPaused as globalPaused } from 'Script/Pause';
 
 const W = 1280;
 const H = 800;
@@ -468,13 +470,7 @@ export function createLevel2Play(parent: Node.Type, opts: Level2PlayOpts): Level
 	const susTip = label(hudRoot, FONT_B, 11, Color(36, 73, 70, 97), SX + SW, SY + 28, 1, 0.8);
 	susTip.text = '难度 1/4';
 
-	// 齿轮设置钮 1192,14,44
-	block(hudRoot, 1192, 14, 44, 44, C_INK, 0.04);
-	block(hudRoot, 1192.5, 14.5, 43, 1.6, C_INK, 0.55);
-	block(hudRoot, 1192.5, 56.5, 43, 1.6, C_INK, 0.55);
-	block(hudRoot, 1192.5, 14.5, 1.6, 43, C_INK, 0.55);
-	block(hudRoot, 1234.5, 14.5, 1.6, 43, C_INK, 0.55);
-	img(hudRoot, 'Image/StartUI/lv2_gear.png', 1192, 14, 44, 44);
+	// 本关不画设置入口
 
 	/* ══════════ 段落牌 / 漏击牌 ══════════
 	   HTML：banner 300×54 @ y=92（投影 7、朱红竖条、四角准星、字距 7）
@@ -814,6 +810,7 @@ export function createLevel2Play(parent: Node.Type, opts: Level2PlayOpts): Level
 	let btnHov = 0, btnPrs = 0;
 
 	const update = (dt: number): void => {
+		if (globalPaused()) { return; }   // 设置面板打开时暂停
 		if (state === 0) { syncIntro(dt); return; }
 		if (state === 2) {
 			endT += dt;
@@ -828,7 +825,8 @@ export function createLevel2Play(parent: Node.Type, opts: Level2PlayOpts): Level
 			bgmOn = true;
 			// Audio.play 只吃 WAV（文档原文：filename must be a WAV file），
 			// BGM 是 .ogg，必须走 playStream，否则根本不出声
-			Audio.playStream(BGM, true, 0);
+			// 二关保留自己的 BGM（全作其它页面不出音乐）
+			playLevelTrack(BGM);
 		}
 
 		for (let i = 0; i < 3; i++) {
@@ -1636,6 +1634,7 @@ export function createLevel2Play(parent: Node.Type, opts: Level2PlayOpts): Level
 					return true;
 				}
 				if (y >= SET_Y + 152 && y <= SET_Y + 188 && x >= IX && x <= IX + IW) {
+					stopLevelTrack();
 					if (opts.onQuit !== undefined) { opts.onQuit(); }
 					return true;
 				}
@@ -1644,7 +1643,7 @@ export function createLevel2Play(parent: Node.Type, opts: Level2PlayOpts): Level
 			if (state === 0) { beginPlay(); return true; }
 			if (state === 2) {
 				const bi = endBtnAt(x, y);
-				if (bi === 0) { if (opts.onNext !== undefined) { opts.onNext(); } return true; }
+				if (bi === 0) { stopLevelTrack(); if (opts.onNext !== undefined) { opts.onNext(); } return true; }
 				if (bi === 1) { if (opts.onRestart !== undefined) { opts.onRestart(); } return true; }
 				// 空白处不吃动作。原来这里 1.2s 后走 onFinish，而 onFinish 之后
 				// 没有下一站——点偏一点就把整关打成空白页
@@ -1669,6 +1668,7 @@ export function createLevel2Play(parent: Node.Type, opts: Level2PlayOpts): Level
 			if (state === 2) {
 				// 收束页的「跳过」= 翻到下一页（科普），不是结束到一片空白。
 				// 原来走的是 onFinish，而第二关场景收到 onFinish 后只 print 一行就没了
+				stopLevelTrack();
 				if (opts.onNext !== undefined) { opts.onNext(); }
 				return;
 			}

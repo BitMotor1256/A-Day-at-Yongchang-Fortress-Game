@@ -3,9 +3,13 @@
 // 玩法照 02-可玩原型/lv4-敌台-完整版.html 的 update() 逐段搬：常量、判定表、
 // 跳的曲线、火把收支、箭的提前量全部照抄，不做「差不多」的改写。
 // 画面：Script/Level4Canvas（nvg）；HUD：DrawNode + Label。
+import { bindSkipP } from 'Script/SkipKey';
 import { Color, DrawNode, KeyName, Label, Node, Rect, Size, Sprite, Vec2 } from 'Dora';
 import { createSceneFrame } from 'Script/SceneFrame';
 import { createCanvas } from 'Script/Level4Canvas';
+import { playBgm, stopBgm, playLevelTrack, stopLevelTrack } from 'Script/Bgm';
+import { isPaused } from 'Script/Pause';
+import { Audio } from 'Dora';
 
 const W = 1280, H = 800;
 const FONT_R = 'Font/SourceHanSerifSC-Regular.ttf';
@@ -68,6 +72,7 @@ export type Level4PlayOpts = {
 export type Level4Play = { destroy: () => void };
 
 export function createLevel4PlayScene(opts: Level4PlayOpts): Level4Play {
+	playLevelTrack('Audio/lv4_music.ogg');   // 四关曲
 	const frame = createSceneFrame(0.18);
 	const root = frame.inner;
 
@@ -160,6 +165,7 @@ export function createLevel4PlayScene(opts: Level4PlayOpts): Level4Play {
 	const endRun = (won: boolean): void => {
 		if (finished) { return; }
 		finished = true;
+		stopLevelTrack();
 		opts.onFinish({
 			won: won, secs: S.time, fires: S.fires, minTorch: S.minTorch,
 			passed: S.towers.filter((t) => t.x <= S.x).length,
@@ -171,6 +177,7 @@ export function createLevel4PlayScene(opts: Level4PlayOpts): Level4Play {
 		S.phase = 'lose';
 		S.endT = 0;
 		S.failKind = kind;
+		Audio.play('Audio/sfx4_cannon.wav');   // 撞上障碍 / 被击中
 		S.shake = 1;   // 撞一下整屏抖
 		S.hit = 1;     // 朱红放射线
 	};
@@ -182,6 +189,7 @@ export function createLevel4PlayScene(opts: Level4PlayOpts): Level4Play {
 
 	/* ══════════ 玩法更新（照抄 update） ══════════ */
 	const update = (dt: number): void => {
+		if (isPaused()) { return; }   // 设置面板打开时暂停
 		for (let i = S.parts.length - 1; i >= 0; i--) {
 			const p = S.parts[i]!;
 			p.x += p.vx * dt; p.y += p.vy * dt; p.vy -= 520 * dt; p.life -= dt;
@@ -241,6 +249,7 @@ export function createLevel4PlayScene(opts: Level4PlayOpts): Level4Play {
 				t.burned = true; t.lit = TOWER_BURN; t.pop = 1;
 				S.torch = Math.min(1, S.torch + TOWER_GIVE * (1 + 0.35 * nightM()));
 				S.fires++;
+				Audio.play('Audio/sfx4_report.wav');   // 点亮烽火台
 				for (let i = 0; i < 12; i++) {
 					S.parts.push({
 						x: t.x + (Math.random() - 0.5) * 40, y: GROUND - TOWER_H - 10 + (Math.random() - 0.5) * 20,
@@ -258,6 +267,7 @@ export function createLevel4PlayScene(opts: Level4PlayOpts): Level4Play {
 		for (const pk of S.picks) {
 			if (pk.taken || Math.abs(S.x - pk.x) > 34 || S.y > 80) { continue; }
 			pk.taken = true;
+			Audio.play('Audio/sfx4_pickup.wav');
 			S.torch = Math.min(1, S.torch + 0.15);
 			/* 拾取：一圈向外甩的火星（成环，读得出「爆了一下」）+ 几粒上浮的亮片 */
 			for (let i = 0; i < 14; i++) {
@@ -408,9 +418,9 @@ export function createLevel4PlayScene(opts: Level4PlayOpts): Level4Play {
 		S.hold = true;
 		S.keyDown = true;
 	};
+	bindSkipP(root, (): number => 999, (): void => { win(); });
 	root.onKeyDown((key: KeyName): boolean => {
 		if (key === KeyName.Space) { S.keyDown = true; jump(); return true; }
-		if (key === KeyName.P) { opts.onQuit(); return true; }
 		return false;
 	});
 	root.onKeyUp((key: KeyName): boolean => {

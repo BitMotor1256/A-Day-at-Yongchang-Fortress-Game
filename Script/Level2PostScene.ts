@@ -7,8 +7,10 @@
 //   ② 虚线弧箭头画不了 → 用时短折线 + 箭头两条斜线拼
 //
 // 坐标一律用 HTML 那套「左上原点、Y 向下」，换算集中在 place() 里，别散落。
+import { bindSkipP } from 'Script/SkipKey';
 import { Color, Director, KeyName, Label, Node, Size, Sprite, Vec2, View } from 'Dora';
 import { H, createSceneFrame } from 'Script/SceneFrame';
+import { playBgm } from 'Script/Bgm';
 
 const W = 1280;
 const S = 'Image/StartUI/';
@@ -25,15 +27,16 @@ type PostLine = { t: string; mark: string; face: string };
 
 /* 台词：11–13 是台词本原文；中间三段是为「演示」补的过渡，讲解面板里已标注 */
 const LINES: PostLine[] = [
-	{ t: '那一夜，砻就没停过。停一下，外面就听出来了。', mark: 'mill', face: 'dot' },
+	{ t: '被围困的每一夜，砻就没停过。停一下，外面就听出来了。', mark: 'mill', face: 'dot' },
 	{ t: '三台砻，三个音。左边闷，中间沉，右边尖。', mark: 'three', face: 'curvy' },
 	{ t: '换着碾，声音才不单调。外面听着，就是一城人都在忙。', mark: 'three', face: 'dot' },
 	{ t: '糠从磨缝里出来。比米轻，风一吹就散。', mark: 'flow', face: 'dot' },
-	{ t: '可光靠耳朵骗不住人，城里得真有粮。', mark: 'grain', face: 'curvy' },
-	{ t: '走，去看看他们的田。', mark: '', face: 'wave' },
+	{ t: '可光靠耳朵骗不住人，城里得真有粮，才能养活城里的人。', mark: 'grain', face: 'curvy' },
+	{ t: '走，咱们去看看他们的田。', mark: '', face: 'wave' },
 ];
 
 export function startLevel2Post(onDone: () => void): PostLineScene {
+	playBgm('Audio/bgm_talk.wav');   // 对话页共用
 	Director.clearColor = C_PAGE;
 	// 保留页边和画框（和另外几关一致）：fit / 输入区 / 切场景清理都交给 SceneFrame
 	// 允许上下裁 18%：这页没有 HUD，顶到页眉(44)底到落款(764)都还有余量，
@@ -318,15 +321,8 @@ export function startLevel2Post(onDone: () => void): PostLineScene {
 	   科普页之前完全没接键盘，按 P 是没反应的。
 	   P = 跳过整页（和对话/玩法里 P 的语义一致：「跳过」不是「暂停」）；
 	   空格 / 回车 = 逐句推进，和点击等价。 */
+	bindSkipP(root, (): number => born, (): void => { endAll(); });
 	root.onKeyDown((key: KeyName): boolean => {
-		if (key === KeyName.P) {
-			// 上一层的 onKeyDown 和这一层的会同时收到同一次按键：
-			// 上层把结算页切成本页，本页又立刻把自己跳掉 —— 表现就是「按 P 跳没了」。
-			// 出生 0.35s 内不吃 P。
-			if (born < 0.35) { return true; }
-			endAll();
-			return true;
-		}
 		if (key === KeyName.Space || key === KeyName.Return) { tap(); return true; }
 		return false;
 	});

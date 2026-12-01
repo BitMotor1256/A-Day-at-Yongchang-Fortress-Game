@@ -15,8 +15,14 @@ import {
 	Vec2,
 	View,
 } from 'Dora';
+import { Label } from 'Dora';
+import { playBgm } from 'Script/Bgm';
 import { startLevel1 } from 'Script/Level1Scene';
 import { registerTitle } from 'Script/Nav';
+import { startLevel5Pre } from 'Script/Level5PreScene';
+import { startLevel5Play } from 'Script/Level5Play';
+import { startLevel5Result } from 'Script/Level5Result';
+import { startLevel5Post } from 'Script/Level5Post';
 
 const W = 1280;
 const H = 804;
@@ -52,7 +58,7 @@ function mixColor(a: Color.Type, b: Color.Type, t: number): Color.Type {
 /* 三个按钮：坐标取切图包围盒（已去掉阴影） */
 const ENTER_RECT: Pt = { x: 104, y: 492, w: 214, h: 68 };
 const SELECT_RECT: Pt = { x: 104, y: 572, w: 77, h: 44 };
-const QUIT_RECT: Pt = { x: 191, y: 572, w: 78, h: 44 };
+const QUIT_RECT: Pt = { x: 172, y: 572, w: 78, h: 44 };   // 选关删掉后居中
 
 export interface TitleSceneHandle {
 	select(index: number): void;
@@ -102,6 +108,8 @@ export function startTitleScene(): TitleSceneHandle {
 	/* ---------- 文字层（全部是图，不用字体） ---------- */
 	sprite('side.png', { x: 104, y: 29, w: 14, h: 255 });
 
+	playBgm('Audio/bgm_talk.wav');   // 对话/主界面共用
+
 	const titleChars: Sprite.Type[] = [
 		sprite('title_0.png', { x: 141, y: 20, w: 58, h: 56 }),
 		sprite('title_1.png', { x: 147, y: 89, w: 49, h: 55 }),
@@ -125,9 +133,20 @@ export function startTitleScene(): TitleSceneHandle {
 		return { panel: panel, base: base };
 	};
 
+	/* ---------- 书名：永昌堡一日游（烘好的两列竖排图，保持和原字图一样的锐度） ---------- */
+	for (const t of titleChars) { t.visible = false; }
+	const nameImg = Sprite(SHEET + 'title_name.png')!;
+	nameImg.anchor = Vec2(0, 1);
+	nameImg.size = Size(174, 236);
+	nameImg.position = Vec2(128, H - 30);
+	nameImg.addTo(root);
+
 	const bEnter = mkButton('btn_enter.png', ENTER_RECT);
-	const bSelect = mkButton('btn_select.png', SELECT_RECT);
+	/* 选关按钮已删除：给数组留个占位，但不往场景里加任何节点 */
+	const bSelect = { panel: Sprite(SHEET + 'white.png')!, base: Vec2(0, 0) };
 	const bQuit = mkButton('btn_quit.png', QUIT_RECT);
+
+
 	const panels: Sprite.Type[] = [bEnter.panel, bSelect.panel, bQuit.panel];
 	const bases: Vec2.Type[] = [bEnter.base, bSelect.base, bQuit.base];
 	const hov: number[] = [0, 0, 0];   // 悬停进度 0..1
@@ -138,7 +157,7 @@ export function startTitleScene(): TitleSceneHandle {
 
 	/* ---------- 选关弹层（默认隐藏） ---------- */
 	const modal = sprite('modal_select.png', { x: 393, y: 174, w: 504, h: 467 });
-	modal.visible = false;
+	modal.visible = false;   // 选关弹层已弃用，保留但不显示
 
 	/* ---------- 输入区 ---------- */
 	const input = Node();
@@ -173,7 +192,6 @@ export function startTitleScene(): TitleSceneHandle {
 		const inRect = (r: Pt): boolean =>
 			cx >= r.x && cx <= r.x + r.w && cy >= r.y && cy <= r.y + r.h;
 		if (inRect(ENTER_RECT)) { return 0; }
-		if (inRect(SELECT_RECT)) { return 1; }
 		if (inRect(QUIT_RECT)) { return 2; }
 		return -1;
 	};
@@ -184,6 +202,7 @@ export function startTitleScene(): TitleSceneHandle {
 		if (state !== 0) { return; }
 		const idx = sel < 0 ? 0 : sel;
 		if (idx === 0) {
+			/* 入城 → 第一关（原流程，不动） */
 			state = 1;
 			fade = 0;
 		} else if (idx === 1) {
@@ -202,6 +221,34 @@ export function startTitleScene(): TitleSceneHandle {
 		pendingIdx = idx;
 		pendingT = 0.10;
 	};
+
+	/* 预留：选关入口若要做「直接进第五关」，调它。当前主线入口在第四关结算之后，这里不调用。 */
+	const openLevel5 = (): void => {
+			/* 和前三关同一套：关前 → 玩法 → 结算 →（继续）关后 → 回标题 */
+			const openPlay = (): void => {
+				let p5: { destroy(): void } | undefined;
+				p5 = startLevel5Play({
+					onExit: (): void => {
+						if (p5 !== undefined) { p5.destroy(); p5 = undefined; }
+					},
+					onFinish: (r): void => {
+						if (p5 !== undefined) { p5.destroy(); p5 = undefined; }
+						startLevel5Result(r, {
+							onRetry: (): void => { openPlay(); },
+							onNext: (): void => {
+								/* 胜利 → 关后页；失败 → 回标题 */
+								if (!r.won) { return; }
+								startLevel5Post({
+									onNext: (): void => { /* 回标题：标题页本来就在底下 */ },
+								});
+							},
+						});
+					},
+				});
+			};
+			startLevel5Pre((): void => { openPlay(); });
+		};
+
 
 	const onKey = (key: KeyName): void => {
 		if (state === 2) {
@@ -238,6 +285,7 @@ export function startTitleScene(): TitleSceneHandle {
 
 	input.onTapped((touch) => {
 		const c = toCanvas(touch.location.x, touch.location.y);
+		if (state !== 0) { return; }          // 关前页/玩法开着时，别让标题页再抢一次点击
 		const hit = hitTest(c.x, c.y);
 		if (hit >= 0) {
 			sel = hit;
@@ -246,6 +294,7 @@ export function startTitleScene(): TitleSceneHandle {
 	});
 
 	input.onTapBegan((touch) => {
+		if (state !== 0) { return; }
 		const c = toCanvas(touch.location.x, touch.location.y);
 		const hit = hitTest(c.x, c.y);
 		if (hit >= 0) {

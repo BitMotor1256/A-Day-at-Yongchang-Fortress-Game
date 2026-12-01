@@ -7,6 +7,7 @@
 //   印章(112,196)+关后 → 标题(106,322) → 拟声印 → 朱红横线(346) → 两句(402/440)
 //   → 分隔线(482) → 统计(516+i·25) → 一句(630) → 评级章(560,190) → 按钮(660) → 落款(764)
 import { Color, DrawNode, KeyName, Label, Node, Rect, Size, Sprite, Vec2, VGNode } from 'Dora';
+import { Audio } from 'Dora';
 /* nvg 是内置模块，没有 .lua，只能用裸 require 取 */
 type NvgFn = (...args: unknown[]) => void;
 type NvgModule = { [k: string]: NvgFn };
@@ -62,6 +63,8 @@ const FAILS: Record<string, { title: string; stamp: string; face: string; accent
 };
 
 export function startLevel4Result(res: Level4Result, opts: Level4ResultOpts): void {
+	Audio.play(res.won ? 'Audio/sfx_win.wav' : 'Audio/sfx_lose.wav');   // 结算：成功 / 失败
+
 	const won = res.won;
 	const F = FAILS[res.failKind] !== undefined ? FAILS[res.failKind]! : FAILS.stone!;
 	const frame = createSceneFrame(0.18);

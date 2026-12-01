@@ -6,6 +6,7 @@
 //   · 城墙带、渠网底（含田埂与秧痕）→ 预渲染两张图
 //   · 田的档位、水头、水沟、水量格、田口指示 → DrawNode 每帧重绘
 // 这一关几乎全是格子矩形，DrawNode 的 alpha 又生效，正合适。
+import { bindSkipP } from 'Script/SkipKey';
 import {
 	Audio,
 	Color,
@@ -18,6 +19,8 @@ import {
 	Sprite,
 	Vec2,
 } from 'Dora';
+import { isPaused } from 'Script/Pause';
+import { playBgm, stopBgm, playLevelTrack, stopLevelTrack } from 'Script/Bgm';
 import { backToTitle } from 'Script/Nav';
 import { startLevel3Result } from 'Script/Level3ResultScene';
 import { startLevel3Post } from 'Script/Level3PostScene';
@@ -26,6 +29,12 @@ import { startLevel4Start } from 'Script/Level4Start';
 import { createLevel4PlayScene } from 'Script/Level4PlayScene';
 import { startLevel4Result } from 'Script/Level4ResultScene';
 import { startLevel4Post } from 'Script/Level4PostScene';
+import { startLevel5Pre } from 'Script/Level5PreScene';
+import { startLevel5Start } from 'Script/Level5Start';
+import { startLevel5End } from 'Script/Level5End';
+import { startLevel5Play } from 'Script/Level5Play';
+import { startLevel5Post } from 'Script/Level5Post';
+import { startLevel5Result } from 'Script/Level5Result';
 
 import { createSceneFrame } from 'Script/SceneFrame';
 
@@ -86,7 +95,7 @@ const FONT_R = 'Font/SourceHanSerifSC-Regular.ttf';
 const FONT_M = 'Font/SourceHanSerifSC-Medium.ttf';
 const FONT_B = 'Font/SourceHanSerifSC-SemiBold.ttf';
 
-const THUD = 'Audio/lv2_thud2.wav';
+const THUD = 'Audio/sfx3_water.wav';   // 涨水
 const SOUR = 'Audio/lv2_miss.wav';
 
 type Cell = { c: number; r: number };
@@ -458,7 +467,8 @@ export function createLevel3Play(parent: Node.Type, opts: Level3PlayOpts): Level
 		f.lv++;
 		f.everWatered = true;
 		poured++;
-		Audio.play(THUD);
+		Audio.play('Audio/sfx3_water.wav');   // 水灌进田口
+		Audio.play(f.lv >= 3 ? 'Audio/sfx3_up3.wav' : (f.lv === 2 ? 'Audio/sfx3_up2.wav' : 'Audio/sfx3_up1.wav'));
 		if (f.lv >= NEED) {
 			f.timer = Infinity;
 			done++;
@@ -475,7 +485,7 @@ export function createLevel3Play(parent: Node.Type, opts: Level3PlayOpts): Level
 	const refuse = (f: Field): void => {
 		if (f.refuseT > 0) { return; }
 		f.refuseT = 0.9;
-		Audio.play(SOUR);
+		Audio.play('Audio/sfx3_dry.wav');
 		say('水不够。' + f.cn + ' 要 ' + NEED_LEN[f.lv].toString() + ' 格，你只有 ' + len.toString() + ' 格。', 2.2);
 	};
 
@@ -483,7 +493,7 @@ export function createLevel3Play(parent: Node.Type, opts: Level3PlayOpts): Level
 		stuck = true;
 		flash = 0.45;
 		flashAt = h;
-		Audio.play(SOUR);
+		Audio.play('Audio/sfx3_dry.wav');
 		if (len <= 1) {
 			stun = STUN;
 			say('水见底了，卡住了半拍。', 2.2);
@@ -1300,6 +1310,7 @@ export function startLevel3(auto = false): void {
 
 	// 收场：先销毁本关，再把战绩交给关后页（独立一页，和 HTML 的结算页/失败页对应）
 	const leave = (stats: Level3PlayStats): void => {
+		stopLevelTrack();
 		if (play !== undefined) { play.destroy(); play = undefined; }
 		frame.destroy();
 		startLevel3Result(stats, {
@@ -1321,7 +1332,45 @@ export function startLevel3(auto = false): void {
 										onRetry: (): void => { openPlay(); },
 										onNext: (): void => {
 											/* 通关 → 关后页（关前/关后成对） */
-											startLevel4Post({ onDone: (): void => { backToTitle(); } });
+											startLevel4Post({
+												onDone: (): void => {
+													/* 关后 → 下一关（第五关关前） */
+														/* 关前对话 → 开始卡 → 玩法 → 结算 →（继续）关后 → 回标题 */
+									startLevel5Pre((): void => {
+										const openPlay = (): void => {
+											let p5: { destroy(): void } | undefined;
+											p5 = startLevel5Play({
+												onExit: (): void => {
+													if (p5 !== undefined) { p5.destroy(); p5 = undefined; }
+													backToTitle();
+												},
+												onFinish: (r5): void => {
+													if (p5 !== undefined) { p5.destroy(); p5 = undefined; }
+													startLevel5Result(r5, {
+														onRetry: (): void => { openPlay(); },
+														onNext: (): void => {
+															if (!r5.won) { backToTitle(); return; }
+															startLevel5Post({
+																onNext: (): void => {
+																	/* 关后 → 尾声 → 回标题 */
+																	startLevel5End({ onNext: (): void => { backToTitle(); } });
+																},
+															});
+														},
+													});
+												},
+											});
+										};
+										let s5c: { destroy(): void } | undefined;
+										s5c = startLevel5Start({
+											onStart: (): void => {
+												if (s5c !== undefined) { s5c.destroy(); s5c = undefined; }
+												openPlay();
+											},
+										});
+									});
+												},
+											});
 										},
 									});
 								},
@@ -1342,9 +1391,11 @@ export function startLevel3(auto = false): void {
 		});
 	};
 
+	playLevelTrack('Audio/lv3_music.ogg');   // 三关曲
 	play = createLevel3Play(frame.inner, { onFinish: leave, auto: auto });
 
-	frame.root.onKeyDown((key: KeyName): void => {
+	bindSkipP(frame.input, (): number => 999, (): void => { if (play !== undefined) { play.skip(); } });
+	frame.input.onKeyDown((key: KeyName): void => {
 		// 主键 WASD；方向键留作别名，别让人猜
 		if (key === KeyName.W || key === KeyName.Up) { play!.press('u'); return; }
 		if (key === KeyName.S || key === KeyName.Down) { play!.press('d'); return; }
@@ -1357,7 +1408,6 @@ export function startLevel3(auto = false): void {
 		// R：重开本局
 		if (key === KeyName.R) { play!.restart(); return; }
 		// P：跳过当前段（测试用）
-		if (key === KeyName.P) { play!.skip(); }
 	});
 
 	/* 指针三件套：悬停（onMouseMove）→ 按下下沉（onTapBegan/Ended）→ 抬起激活（onTapped）。
@@ -1384,6 +1434,7 @@ export function startLevel3(auto = false): void {
 
 	frame.root.schedule((dt: number) => {
 		frame.fit();
+		if (isPaused()) { return false; }   // 设置面板打开时暂停
 		if (play !== undefined) { play.update(dt); }
 		return false;
 	});

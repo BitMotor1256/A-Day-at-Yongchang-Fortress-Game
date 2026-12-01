@@ -8,8 +8,10 @@
 //   ③ 场景图换成城北水田
 //
 // 引擎限制照旧：椭圆圈画不了用方框、虚线箭头用短折线拼。
+import { bindSkipP } from 'Script/SkipKey';
 import { Color, Director, KeyName, Label, Node, Size, Sprite, Vec2 } from 'Dora';
 import { H, createSceneFrame } from 'Script/SceneFrame';
+import { playBgm } from 'Script/Bgm';
 
 const W = 1280;
 const S = 'Image/StartUI/';
@@ -31,14 +33,15 @@ const LINES: PostLine[] = [
 	{ t: '刚才那道闸，上头是桥，人从桥上过。闸板藏在桥底下，平时看不见。', mark: 'gate', face: 'wave' },
 	{ t: '水从城外进来，过水门，落进中间这条渠。', mark: 'main', face: 'dot' },
 	{ t: '这条渠再往两边分，一条小渠管几块田，水就这么一路送到田口。', mark: '', face: 'curvy' },
-	{ t: '围城能撑住，靠的不是墙高，是有粮。', mark: 'field', face: 'dot' },
+	{ t: '围城能撑住的，靠的不是墙高，是粮食。', mark: 'field', face: 'dot' },
 	{ t: '堡里留了一百多亩水田。真被围起来，外头的粮一粒也进不来，就靠这些田自己种、自己收。', mark: 'field', face: 'dot' },
 	{ t: '最怕的不是敌人打进来，是还没打，自己先撑不住。', mark: 'cut', face: 'dot' },
-	{ t: '倭寇也来过。有一回站在城外看了半晌，看见田是绿的、人还在忙，就退了。', mark: 'wall', face: 'curvy' },
+	{ t: '所以那时候利用好每一滴水最为重要。', mark: 'wall', face: 'curvy' },
 	{ t: '田看完了，我接下来带你看看敌台。', mark: '', face: 'wave' },
 ];
 
 export function startLevel3Post(onDone: () => void, startAt?: number): PostLineScene {
+	playBgm('Audio/bgm_talk.wav');   // 对话页共用
 	Director.clearColor = C_PAGE;
 	const frame = createSceneFrame(0.18);   // 这页没有 HUD，允许上下裁 18%
 	const root = frame.inner;
@@ -291,12 +294,8 @@ export function startLevel3Post(onDone: () => void, startAt?: number): PostLineS
 	showLine(startAt !== undefined ? startAt : 0);
 	state = 0;
 
+	bindSkipP(root, (): number => born, (): void => { endAll(); });
 	root.onKeyDown((key: KeyName): boolean => {
-		if (key === KeyName.P) {
-			if (born < 0.35) { return true; }   // 吃掉「切进本页」的那一次按键
-			endAll();
-			return true;
-		}
 		if (key === KeyName.Space || key === KeyName.Return) { tap(); return true; }
 		return false;
 	});

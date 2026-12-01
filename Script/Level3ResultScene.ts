@@ -19,6 +19,7 @@ import {
 	Sprite,
 	Vec2,
 } from 'Dora';
+import { Audio } from 'Dora';
 import { createSceneFrame } from 'Script/SceneFrame';
 
 const W = 1280, H = 800;
@@ -71,6 +72,8 @@ export type Level3ResultOpts = {
 };
 
 export function startLevel3Result(res: Level3Result, opts: Level3ResultOpts): void {
+	Audio.play(res.dead > 0 ? 'Audio/sfx_lose.wav' : 'Audio/sfx_win.wav');   // 结算：成功 / 失败
+
 	const failed = res.dead > 0;
 	const frame = createSceneFrame();
 	const root = frame.inner;

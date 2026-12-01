@@ -15,6 +15,9 @@ import {
 	Vec2,
 	View,
 } from 'Dora';
+import { playLevelTrack, stopLevelTrack } from 'Script/Bgm';
+import { Audio } from 'Dora';
+import { isPaused } from 'Script/Pause';
 
 const W = 1280;
 const H = 800;
@@ -139,6 +142,8 @@ export function createBrickGame(
 	onExit?: () => void,     // 设置面板的「返回主菜单」：不传就退化成重开
 	startPhase?: string,     // 调试后门：直接进某个阶段
 ) {
+	playLevelTrack('Audio/lv1_music.ogg');   // 一关曲
+
 	const layer = Node();
 	layer.anchor = Vec2(0, 0);
 	layer.size = Size(W, H);
@@ -182,7 +187,9 @@ export function createBrickGame(
 	// SS 不写死，是因为写死 3 的话，窗口正好 1:1 时反而要 3 倍纹理缩到 1 倍，白糊一层。
 	// 1.12 是留的余量，抵掉字号取整的误差。
 	const VIEW_S = Math.min(View.size.width / W, View.size.height / (H + PAD_Y * 2));
-	const SS = Math.min(3.5, Math.max(1, VIEW_S * 1.12));
+	/* 文字光栅化倍数：必须是整数，缩放才落在 1/2 这种整倍数上，否则会糊。
+	   以前是 VIEW_S*1.12（≈1.79），缩放 0.56 这种非整数比例会把字边糊掉。 */
+	const SS = 2;
 
 	const label = (
 		parent: Node.Type, font: string, size: number, color: Color.Type,
@@ -408,6 +415,7 @@ export function createBrickGame(
 	gearBtn.anchor = Vec2(0, 1);
 	gearBtn.size = Size(SET_S, SET_S);
 	gearBtn.position = Vec2(SET_X, H - SET_Y);
+	gearBtn.visible = false;    // 设置移到全局（屏幕右上角），关卡内不再画齿轮
 	gearBtn.addTo(layer);
 
 	const PANEL_W = 248, PANEL_H = 204;
@@ -613,7 +621,18 @@ export function createBrickGame(
 	}
 
 	/* 结束页文字 */
-	const endTitle = label(layer, FONT_B, 60, C_INK, 640, 268, 0.5, 6);
+	/* 结束页标题：Label 60 号会糊，改用 2 倍烘焙图（Image/StartUI/lv1_end_*.png） */
+	const mkEndTitle = (file: string): Sprite.Type => {
+		const sp = Sprite('Image/StartUI/' + file)!;
+		sp.anchor = Vec2(0.5, 0.5);
+		sp.size = Size(400, 120);          // 800×240 的 2 倍图，逻辑填一半
+		sp.position = Vec2(640, H - 268 - 30 + 60);   // 上移一个字高（60）
+		sp.visible = false;
+		sp.addTo(layer);
+		return sp;
+	};
+	const endTitleWin = mkEndTitle('lv1_end_win.png');
+	const endTitleLose = mkEndTitle('lv1_end_lose.png');
 	const endScore = label(layer, FONT_B, 76, C_INK, 640, 406, 0.5, 2);
 	const endStat = label(layer, FONT_R, 18, Color(36, 73, 70, 150), 640, 448, 0.5, 1);
 	const endTip = label(layer, FONT_R, 20, Color(36, 73, 70, 200), 640, 516, 0.5, 1);
@@ -1118,7 +1137,8 @@ export function createBrickGame(
 		card.visible = endOn;
 		sealHe.visible = endOn && state === 'win';
 		sealPo.visible = endOn && state === 'over';
-		endTitle.visible = endOn;
+		endTitleWin.visible = false;   // 由下面的判定接管
+		endTitleLose.visible = false;
 		endScore.visible = endOn;
 		endStat.visible = endOn;
 		endTip.visible = endOn;
@@ -1167,8 +1187,8 @@ export function createBrickGame(
 
 		if (endOn) {
 			const win = state === 'win';
-			endTitle.text = win ? '墙合上了' : '缺口滚过去了';
-			endTitle.color = win ? C_INK : C_VERM;
+			endTitleWin.visible = endOn && win;
+			endTitleLose.visible = endOn && !win;
 			endScore.text = Math.round(score).toString();
 			endStat.text = '填了 ' + filled.toString() + ' 个缺口 · 漏掉 ' + timeouts.toString()
 				+ ' 次 · 转了 ' + rotCount.toString() + ' 次';
@@ -1216,11 +1236,13 @@ export function createBrickGame(
 		held.vi = (held.vi + 1) % vs.length;
 		rotLockT = ROT_LOCK;
 		rotCount++;
+		Audio.play('Audio/sfx1_turn.wav');
 	};
 
 	const toggleHold = (i: number, isRight: boolean): void => {
 		if (isRight) {
 			held = hand[i];
+			Audio.play('Audio/sfx1_place.wav');
 			const vs = VARIANTS[held.shape];
 			if (vs.length > 1 && rotLockT <= 0) {
 				held.vi = (held.vi + 1) % vs.length;
@@ -1239,6 +1261,7 @@ export function createBrickGame(
 			const f = Math.max(0, Math.min(1, 1 - g.x / W));
 			const mult = 1 + 0.1 * Math.min(filled, 10);
 			score += Math.round((20 + 180 * f) * mult * 10) / 10;
+			Audio.play('Audio/sfx1_fit.wav');
 			filled += 1;
 			speedBase = Math.min(V_CAP, V0 * Math.pow(1.12, Math.floor(filled / 3)));
 			flashGap = {
@@ -1259,10 +1282,11 @@ export function createBrickGame(
 			held = undefined;
 			spawnTimer = SPAWN_DELAY;
 			setFace(faceIdx('laugh'), 0.9);
-			if (filled >= GAPS_TO_WIN) { state = 'win'; }
+			if (filled >= GAPS_TO_WIN) { state = 'win'; Audio.play('Audio/sfx_win.wav'); stopLevelTrack(); }
 		} else {
 			// 填错只弹回：抖一下、红框提示、牌卸下。不扣分，也不出局——
 			// 出局的唯一条件是「缺口滚出右边界」（见 update 里的 dead 判定）
+			Audio.play('Audio/sfx1_miss.wav');
 			shakeT = 0.28; shakeTarget = g.id;
 			flashGap = {
 				x: g.x, y: WALL_T + g.r0 * CELL,
@@ -1300,11 +1324,7 @@ export function createBrickGame(
 			return;
 		}
 
-		// 齿轮
-		if (x >= SET_X && x <= SET_X + SET_S && y >= SET_Y && y <= SET_Y + SET_S) {
-			showSet = true;
-			return;
-		}
+		// 本关没有设置入口
 		if (y >= SLOT_Y - 30 && y <= SLOT_Y + SLOT_H + 30) {
 			for (let i = 0; i < hand.length; i++) {
 				const sx = HAND_X + i * (SLOT_W + SLOT_GAP);
@@ -1367,6 +1387,7 @@ export function createBrickGame(
 
 	/* ══════════ 每帧 ══════════ */
 	const update = (dt: number): void => {
+		if (isPaused()) { return; }   // 设置面板打开时暂停
 		timeAll += dt;
 		if (faceHold > 0) {
 			faceHold -= dt;
@@ -1405,6 +1426,8 @@ export function createBrickGame(
 				timeouts += dead.length;
 				setFace(faceIdx('dot'), 1.0);
 				state = 'over';
+				Audio.play('Audio/sfx_lose.wav');
+				stopLevelTrack();
 			}
 
 			if (state === 'play' && gaps.length < MAX_GAPS) {

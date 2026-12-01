@@ -7,8 +7,10 @@
 //   ② 虚线弧箭头画不了 → 用时短折线 + 箭头两条斜线拼
 //
 // 坐标一律用 HTML 那套「左上原点、Y 向下」，换算集中在 place() 里，别散落。
+import { bindSkipP } from 'Script/SkipKey';
 import { Color, Director, KeyName, Label, Node, Size, Sprite, Vec2, View } from 'Dora';
 import { H, createSceneFrame } from 'Script/SceneFrame';
+import { playBgm } from 'Script/Bgm';
 
 const W = 1280;
 const S = 'Image/StartUI/';
@@ -33,10 +35,11 @@ const LINES: PostLine[] = [
 	{ t: '这些田，一年能收两季。真围起来，全城就指着它。', mark: 'field2', face: 'dot' },
 	{ t: '围城的时候，闸得一直关着。城里的水只出不进。', mark: 'gate', face: 'curvy' },
 	{ t: '八块田都要灌，但怎么灌是个问题。', mark: 'eight', face: 'curvy' },
-	{ t: '来试试。水头不听你的，它只会一直往前。', mark: '', face: 'wave' },
+	{ t: '来体验一下节约用水的小游戏，控制水流，把每块田灌溉好。', mark: '', face: 'wave' },
 ];
 
 export function startLevel3Pre(onDone: () => void): Level3PreScene {
+	playBgm('Audio/bgm_talk.wav');   // 对话页共用
 	Director.clearColor = C_PAGE;
 	// 保留页边和画框（和另外几关一致）：fit / 输入区 / 切场景清理都交给 SceneFrame
 	// 允许上下裁 18%：这页没有 HUD，顶到页眉(44)底到落款(764)都还有余量，
@@ -334,12 +337,8 @@ export function startLevel3Pre(onDone: () => void): Level3PreScene {
 	   科普页之前完全没接键盘，按 P 是没反应的。
 	   P = 跳过整页（和对话/玩法里 P 的语义一致：「跳过」不是「暂停」）；
 	   空格 / 回车 = 逐句推进，和点击等价。 */
+	bindSkipP(root, (): number => born, (): void => { endAll(); });
 	root.onKeyDown((key: KeyName): boolean => {
-		if (key === KeyName.P) {
-			if (born < 0.35) { return true; }   // 同一次按键不能既「进本页」又「跳过本页」
-			endAll();
-			return true;
-		}
 		if (key === KeyName.Space || key === KeyName.Return) { tap(); return true; }
 		return false;
 	});

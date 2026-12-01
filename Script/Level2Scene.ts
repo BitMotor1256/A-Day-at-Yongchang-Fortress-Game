@@ -1,6 +1,7 @@
 // 第二关 · 砻糠计
 // 目前只有关前 10 句（音游玩法还没接）。
 // 外壳、对白、输入、跳过键都和第一关共用：SceneFrame + Dialogue。
+import { bindSkipP } from 'Script/SkipKey';
 import { KeyName, Director } from 'Dora';
 import { createDialogue } from 'Script/Dialogue';
 import { createSceneFrame } from 'Script/SceneFrame';
@@ -11,10 +12,12 @@ import { backToTitle } from 'Script/Nav';
 import { startLevel2Post } from 'Script/Level2PostScene';
 import { startLevel3Pre } from 'Script/Level3PreScene';
 import { startLevel3 } from 'Script/Level3Play';
+import { playBgm } from 'Script/Bgm';
 
 // startAt：调试后门，直接从第 N 句起（0 基），截图核对标注时不用一句句点
 // mode：调试后门 'card' 跳过对话进标题卡 / 'play' 再跳过标题卡直接对局（此时 startAt 变成拍数）
 export function startLevel2(startAt?: number, mode?: string): void {
+	playBgm('Audio/bgm_talk.wav');   // 对话页共用
 	const frame = createSceneFrame();
 
 	let dlg: ReturnType<typeof createDialogue> | undefined = undefined;
@@ -150,13 +153,8 @@ export function startLevel2(startAt?: number, mode?: string): void {
 		}
 	});
 
-	frame.root.onKeyDown((key: KeyName): void => {
-		// P：测试用跳过。跳过当前这一段，直接进下一阶段。
-		// 这个键后面会删，所以不做成正式功能，也不再兼暂停。
-		if (key === KeyName.P) {
-			skipPhase();
-			return;
-		}
+	bindSkipP(frame.input, (): number => 999, (): void => { skipPhase(); });
+	frame.input.onKeyDown((key: KeyName): void => {
 		// ESC：关设置面板（等于再点一次齿轮）
 		if (key === KeyName.Escape && phase === 1 && play !== undefined && play.setPanelOpen()) {
 			play.tapAt(1214, 36);

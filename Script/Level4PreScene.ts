@@ -9,8 +9,10 @@
 // 标注里有两处不能只靠方块：
 //   ① 接递通报的两条虚线箭头 → 一个静态 DrawNode（画一次，不 clear）
 //   ② 烽数分级 → 一张小卡片（底板 + 三行 + 脚注）
+import { bindSkipP } from 'Script/SkipKey';
 import { Color, Director, DrawNode, KeyName, Label, Node, Rect, Size, Sprite, Vec2 } from 'Dora';
 import { H, createSceneFrame } from 'Script/SceneFrame';
+import { playBgm } from 'Script/Bgm';
 
 const W = 1280;
 const S = 'Image/StartUI/';
@@ -34,10 +36,11 @@ const LINES: PreLine[] = [
 	{ t: '传消息全靠它们。白天烧烟，夜里举火，一座接一座。', mark: 'smoke', face: 'curvy' },
 	{ t: '这规矩叫「接递通报」。我这儿冒烟，你看见，你再冒。', mark: 'relay', face: 'dot' },
 	{ t: '烽数还分等级。一二百人点一烽，一万人点五烽，烧几股烟，就是来了多少人。', mark: 'grade', face: 'dot' },
-	{ t: '敌人真到的那天，抢的就是这一串烟的时间。来试试。', mark: '', face: 'wave' },
+	{ t: '敌人真到的那天，抢的就是这一串烟的时间。来体验一下吧。', mark: '', face: 'wave' },
 ];
 
 export function startLevel4Pre(onDone: () => void, startAt?: number): PreLineScene {
+	playBgm('Audio/bgm_talk.wav');   // 对话页共用
 	Director.clearColor = C_PAGE;
 	const frame = createSceneFrame(0.18);
 	const root = frame.inner;
@@ -332,12 +335,8 @@ export function startLevel4Pre(onDone: () => void, startAt?: number): PreLineSce
 	showLine(startAt !== undefined ? startAt : 0);
 	state = 0;
 
+	bindSkipP(root, (): number => born, (): void => { endAll(); });
 	root.onKeyDown((key: KeyName): boolean => {
-		if (key === KeyName.P) {
-			if (born < 0.35) { return true; }
-			endAll();
-			return true;
-		}
 		if (key === KeyName.Space || key === KeyName.Return) { tap(); return true; }
 		return false;
 	});
