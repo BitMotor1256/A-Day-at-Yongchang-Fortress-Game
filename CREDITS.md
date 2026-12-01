@@ -23,7 +23,7 @@
 | `sfx4_report.wav` | 四关 · 点亮烽火台 |
 | `sfx4_cannon.wav` | 四关 · 撞上障碍 |
 | `sfx4_pickup.wav` | 四关 · 拾取道具 |
-| `sfx5_arrow.wav` | 五关 · 射箭 |
+| `sfx5_arrow.wav` | 五关 · 射箭（`GenLv5Sfx.ts` 生成后裁掉尾部静音至 0.30 s） |
 | `sfx5_pickup.wav` | 五关 · 拾取道具 |
 
 ### 音效（程序合成 · 结算与二关）

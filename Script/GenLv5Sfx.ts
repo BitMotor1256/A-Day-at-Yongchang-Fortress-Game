@@ -13,6 +13,11 @@ const one = (pitch: number | string, vel = 0.9, dur = 0.12): N[] => ([{ pitch, s
 const SHOTS: Array<{ out: string; ins: 'pluck' | 'sine' | 'noise' | 'fm' | 'sub'; notes: N[]; bpm: number; bars: number; fx?: { lowPass?: number; distortion?: number; reverb?: number } }> = [
 	// 放箭：细、短、高频
 	{ out: 'Audio/sfx_arrow.wav', ins: 'pluck', notes: one('A5', 0.55, 0.10), bpm: 120, bars: 1, fx: { lowPass: 0.9 } },
+	// 玩家射箭（五关实际播放的这条）：弓弦释放，两个音，比 sfx_arrow 稍低、带一点尾音
+	{ out: 'Audio/sfx5_arrow.wav', ins: 'pluck', notes: [
+		{ pitch: 'G5', start: 0, duration: 0.07, velocity: 0.7 },
+		{ pitch: 'D5', start: 0.05, duration: 0.14, velocity: 0.45 },
+	], bpm: 120, bars: 1, fx: { lowPass: 0.85 } },
 	// 命中：比放箭更低更闷
 	{ out: 'Audio/sfx_hit.wav', ins: 'pluck', notes: one('E4', 0.8, 0.09), bpm: 120, bars: 1, fx: { lowPass: 0.55 } },
 	// 落石（敌人被清）：一记低音

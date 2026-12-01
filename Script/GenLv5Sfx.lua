@@ -27,64 +27,72 @@ local SHOTS = { -- 13
 		fx = {lowPass = 0.9} -- 15
 	}, -- 15
 	{ -- 17
-		out = "Audio/sfx_hit.wav", -- 17
+		out = "Audio/sfx5_arrow.wav", -- 17
 		ins = "pluck", -- 17
-		notes = one("E4", 0.8, 0.09), -- 17
-		bpm = 120, -- 17
-		bars = 1, -- 17
-		fx = {lowPass = 0.55} -- 17
-	}, -- 17
-	{ -- 19
-		out = "Audio/sfx_kill.wav", -- 19
-		ins = "sub", -- 19
-		notes = one("C2", 0.95, 0.16), -- 19
-		bpm = 120, -- 19
-		bars = 1, -- 19
-		fx = {lowPass = 0.45} -- 19
-	}, -- 19
-	{ -- 21
-		out = "Audio/sfx_wallhit.wav", -- 21
-		ins = "noise", -- 21
-		notes = one("C2", 0.7, 0.1), -- 21
-		bpm = 120, -- 21
-		bars = 1, -- 21
-		fx = {lowPass = 0.4, distortion = 0.25} -- 21
-	}, -- 21
-	{ -- 23
-		out = "Audio/sfx_break.wav", -- 23
-		ins = "sub", -- 23
-		notes = {{pitch = "A2", start = 0, duration = 0.4, velocity = 0.95}, {pitch = "E2", start = 0.35, duration = 0.5, velocity = 0.9}, {pitch = "C2", start = 0.75, duration = 1, velocity = 0.95}}, -- 23
-		bpm = 100, -- 27
-		bars = 2, -- 27
-		fx = {lowPass = 0.5, distortion = 0.3, reverb = 0.3} -- 27
-	}, -- 27
-	{ -- 29
-		out = "Audio/sfx_win.wav", -- 29
-		ins = "pluck", -- 29
-		notes = {{pitch = "D4", start = 0, duration = 0.3, velocity = 0.75}, {pitch = "F#4", start = 0.25, duration = 0.3, velocity = 0.8}, {pitch = "A4", start = 0.5, duration = 0.9, velocity = 0.85}}, -- 29
-		bpm = 100, -- 33
-		bars = 2, -- 33
-		fx = {reverb = 0.35} -- 33
-	} -- 33
-} -- 33
-function ____exports.generateLv5Sfx(projectDir) -- 36
-	thread(function() -- 37
-		for ____, s in ipairs(SHOTS) do -- 38
-			local def = defineMusic({ -- 39
-				output = s.out, -- 40
-				synth = {sampleRate = 44100, polyphony = 16}, -- 41
-				score = {bpm = s.bpm, beatsPerBar = 4, bars = s.bars, tracks = {{instrument = s.ins, notes = s.notes, volume = 0.9, role = "melody"}}}, -- 42
-				effects = s.fx, -- 48
-				exports = {midi = false, stems = false} -- 49
-			}) -- 49
-			local r = generateMusicAsync(projectDir, def, {}) -- 51
-			if r.success then -- 51
-				print(((("[Sfx] " .. r.path) .. "  ") .. __TS__NumberToFixed(r.durationSeconds, 2)) .. "s") -- 53
-			else -- 53
-				print("[Sfx] 失败 " .. r.message) -- 55
-			end -- 55
-		end -- 55
-		print("[Sfx] 全部完成") -- 58
-	end) -- 37
-end -- 36
-return ____exports -- 36
+		notes = {{pitch = "G5", start = 0, duration = 0.07, velocity = 0.7}, {pitch = "D5", start = 0.05, duration = 0.14, velocity = 0.45}}, -- 17
+		bpm = 120, -- 20
+		bars = 1, -- 20
+		fx = {lowPass = 0.85} -- 20
+	}, -- 20
+	{ -- 22
+		out = "Audio/sfx_hit.wav", -- 22
+		ins = "pluck", -- 22
+		notes = one("E4", 0.8, 0.09), -- 22
+		bpm = 120, -- 22
+		bars = 1, -- 22
+		fx = {lowPass = 0.55} -- 22
+	}, -- 22
+	{ -- 24
+		out = "Audio/sfx_kill.wav", -- 24
+		ins = "sub", -- 24
+		notes = one("C2", 0.95, 0.16), -- 24
+		bpm = 120, -- 24
+		bars = 1, -- 24
+		fx = {lowPass = 0.45} -- 24
+	}, -- 24
+	{ -- 26
+		out = "Audio/sfx_wallhit.wav", -- 26
+		ins = "noise", -- 26
+		notes = one("C2", 0.7, 0.1), -- 26
+		bpm = 120, -- 26
+		bars = 1, -- 26
+		fx = {lowPass = 0.4, distortion = 0.25} -- 26
+	}, -- 26
+	{ -- 28
+		out = "Audio/sfx_break.wav", -- 28
+		ins = "sub", -- 28
+		notes = {{pitch = "A2", start = 0, duration = 0.4, velocity = 0.95}, {pitch = "E2", start = 0.35, duration = 0.5, velocity = 0.9}, {pitch = "C2", start = 0.75, duration = 1, velocity = 0.95}}, -- 28
+		bpm = 100, -- 32
+		bars = 2, -- 32
+		fx = {lowPass = 0.5, distortion = 0.3, reverb = 0.3} -- 32
+	}, -- 32
+	{ -- 34
+		out = "Audio/sfx_win.wav", -- 34
+		ins = "pluck", -- 34
+		notes = {{pitch = "D4", start = 0, duration = 0.3, velocity = 0.75}, {pitch = "F#4", start = 0.25, duration = 0.3, velocity = 0.8}, {pitch = "A4", start = 0.5, duration = 0.9, velocity = 0.85}}, -- 34
+		bpm = 100, -- 38
+		bars = 2, -- 38
+		fx = {reverb = 0.35} -- 38
+	} -- 38
+} -- 38
+function ____exports.generateLv5Sfx(projectDir) -- 41
+	thread(function() -- 42
+		for ____, s in ipairs(SHOTS) do -- 43
+			local def = defineMusic({ -- 44
+				output = s.out, -- 45
+				synth = {sampleRate = 44100, polyphony = 16}, -- 46
+				score = {bpm = s.bpm, beatsPerBar = 4, bars = s.bars, tracks = {{instrument = s.ins, notes = s.notes, volume = 0.9, role = "melody"}}}, -- 47
+				effects = s.fx, -- 53
+				exports = {midi = false, stems = false} -- 54
+			}) -- 54
+			local r = generateMusicAsync(projectDir, def, {}) -- 56
+			if r.success then -- 56
+				print(((("[Sfx] " .. r.path) .. "  ") .. __TS__NumberToFixed(r.durationSeconds, 2)) .. "s") -- 58
+			else -- 58
+				print("[Sfx] 失败 " .. r.message) -- 60
+			end -- 60
+		end -- 60
+		print("[Sfx] 全部完成") -- 63
+	end) -- 42
+end -- 41
+return ____exports -- 41
