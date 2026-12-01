@@ -6,27 +6,27 @@
 
 ## 音频
 
-### 音效（爱给网 · 免费商用授权）
-一关、三关、四关、五关的全部音效均来自爱给网（aigei.com）免费商用素材库：
+### 音效（程序合成 · Dora SSR 内置音频生成器）
+
+全部音效由 Dora SSR 内置音频生成器按乐谱合成（`Script/GenAllSfx.ts`、`GenExtraSfx.ts`、`GenLv5Sfx.ts`），
+输出 44100 Hz / 单声道 / 16 bit WAV，**无第三方素材**。
 
 | 文件 | 用途 |
 |---|---|
+| `sfx1_place.wav` | 一关 · 拿起砖块 |
+| `sfx1_turn.wav` | 一关 · 旋转 |
 | `sfx1_fit.wav` | 一关 · 放入成功 |
 | `sfx1_miss.wav` | 一关 · 放入错误 |
-| `sfx1_place.wav` | 一关 · 拿起 |
-| `sfx1_turn.wav` | 一关 · 旋转（由拿起音变调派生）|
 | `sfx3_water.wav` | 三关 · 水灌进田口 |
 | `sfx3_dry.wav` | 三关 · 水头撞岸 |
-| `sfx3_up1.wav` | 三关 · 升一档 |
-| `sfx3_up2.wav` | 三关 · 升二档 |
-| `sfx3_up3.wav` | 三关 · 升三档 |
+| `sfx3_up1.wav` / `sfx3_up2.wav` / `sfx3_up3.wav` | 三关 · 升一档 / 二档 / 三档 |
 | `sfx4_report.wav` | 四关 · 点亮烽火台 |
 | `sfx4_cannon.wav` | 四关 · 撞上障碍 |
 | `sfx4_pickup.wav` | 四关 · 拾取道具 |
 | `sfx5_arrow.wav` | 五关 · 射箭 |
 | `sfx5_pickup.wav` | 五关 · 拾取道具 |
 
-### 音效（AI 生成）
+### 音效（程序合成 · 结算与二关）
 | 文件 | 用途 | 说明 |
 |---|---|---|
 | `sfx_win.wav` | 结算 · 成功 | 程序按乐谱合成 |
